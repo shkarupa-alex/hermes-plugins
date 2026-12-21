@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Hermes ONNX ASR contributors" }]
 dependencies = [
-    "filelock>=4.0.9,<5",
+    "filelock>=4.3.0,<5",
     # Git-installed Hermes uses 0.0.0 metadata; compat.py checks the host API.
     "hermes-agent>=0",
     # Hermes trace-upload pins 1.24.0; both Hub API generations are tested.
