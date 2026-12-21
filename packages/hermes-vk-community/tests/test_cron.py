@@ -4,7 +4,6 @@ import asyncio
 import importlib
 import sqlite3
 import threading
-from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -41,6 +40,37 @@ def _config(tmp_path: Path) -> PlatformConfig:
         enabled=True,
         extra={"group_id": 123, "allowed_user_ids": [456], "storage": {"path": str(tmp_path / "state.sqlite3")}},
     )
+
+
+def _standalone_target(config: PlatformConfig, job_id: str) -> object:
+    from cron import scheduler_delivery as delivery
+
+    platform = Platform("vk")
+    target = delivery._TargetDelivery(
+        job={"id": job_id},
+        platform=platform,
+        platform_name="vk",
+        chat_id="456",
+        thread_id=None,
+        transport=None,
+        pconfig=config,
+        runtime_adapter=None,
+        target_adapters={},
+        config=GatewayConfig(platforms={platform: config}),
+        loop=None,
+        notify_delivery=True,
+        origin={},
+        origin_target=False,
+        origin_user_id=None,
+        is_dm_target=True,
+        mirror_text="",
+        mirror_this_target=False,
+        in_channel_surface=False,
+        inchannel_continuable=False,
+        opened_thread_id=None,
+    )
+    target.live_error = "send_path_degraded"
+    return target
 
 
 @pytest.fixture
@@ -455,7 +485,7 @@ def test_actual_scheduler_retains_standalone_partial_evidence_on_reconnect(
             raise OSError("upload failed")
         return SendResult(success=False, error="upload failed", retryable=False)
 
-    def no_live(_platform: object) -> tuple[None, None]:
+    def no_live(*_args: object, **_kwargs: object) -> tuple[None, None]:
         return None, None
 
     def forbidden_queue(*_args: object, **_kwargs: object) -> None:
@@ -469,20 +499,7 @@ def test_actual_scheduler_retains_standalone_partial_evidence_on_reconnect(
     monkeypatch.setattr(send_message_tool, "_live_adapter", no_live)
     monkeypatch.setattr(delivery, "_queue_for_live_reconnect", forbidden_queue)
     monkeypatch.setattr(delivery, "_maybe_mirror_cron_delivery", no_mirror)
-    target = SimpleNamespace(
-        job={"id": "standalone-partial"},
-        is_relay=False,
-        where="vk:456",
-        platform=Platform("vk"),
-        platform_name="vk",
-        pconfig=config,
-        chat_id="456",
-        thread_id=None,
-        mirror_text="",
-        live_error="send_path_degraded",
-        origin_user_id=None,
-        mirror_this_target=False,
-    )
+    target = _standalone_target(config, "standalone-partial")
     errors: list[str] = []
     cast("Any", delivery)._deliver_standalone(
         cast("Any", target),
@@ -518,7 +535,7 @@ def test_actual_scheduler_preserves_complete_long_standalone_report(
             raise VkApiError(7, "denied")
         return 42
 
-    def no_live(_platform: object) -> tuple[None, None]:
+    def no_live(*_args: object, **_kwargs: object) -> tuple[None, None]:
         return None, None
 
     def forbidden_queue(*_args: object, **_kwargs: object) -> None:
@@ -531,20 +548,7 @@ def test_actual_scheduler_preserves_complete_long_standalone_report(
     monkeypatch.setattr(send_message_tool, "_live_adapter", no_live)
     monkeypatch.setattr(delivery, "_queue_for_live_reconnect", forbidden_queue)
     monkeypatch.setattr(delivery, "_maybe_mirror_cron_delivery", no_mirror)
-    target = SimpleNamespace(
-        job={"id": "standalone-long"},
-        is_relay=False,
-        where="vk:456",
-        platform=Platform("vk"),
-        platform_name="vk",
-        pconfig=config,
-        chat_id="456",
-        thread_id=None,
-        mirror_text="",
-        live_error="send_path_degraded",
-        origin_user_id=None,
-        mirror_this_target=False,
-    )
+    target = _standalone_target(config, "standalone-long")
     errors: list[str] = []
     content = "x" * 4500
     cast("Any", delivery)._deliver_standalone(cast("Any", target), content, [], [], errors)
