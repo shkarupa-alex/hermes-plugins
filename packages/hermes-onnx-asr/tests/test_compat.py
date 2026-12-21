@@ -25,11 +25,12 @@ def test_compatibility_rejects_hermes_below_minimum(monkeypatch: pytest.MonkeyPa
     assert message == "Hermes Agent 0.18.1 is below the minimum supported version >=0.18.2"
 
 
-def test_requirement_check_accepts_certified_version_window(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("runtime", ["1.30.0", "1.31.0", "1.32.0"])
+def test_requirement_check_accepts_certified_version_window(monkeypatch: pytest.MonkeyPatch, runtime: str) -> None:
     monkeypatch.setattr(compat, "check_compatibility", lambda: (True, "ok"))
 
     def installed(package: str) -> str:
-        return {"onnx-asr": "0.12.4", "onnxruntime": "1.30.0"}[package]
+        return {"onnx-asr": "0.12.4", "onnxruntime": runtime}[package]
 
     monkeypatch.setattr(compat, "version", installed)
     assert compat.check_requirements()
@@ -69,7 +70,7 @@ def test_compatibility_accepts_git_host_placeholder(monkeypatch: pytest.MonkeyPa
     assert compat.check_compatibility()[0]
 
 
-@pytest.mark.parametrize("runtime", ["1.23.2", "1.24.1", "1.29.0", "1.31.0"])
+@pytest.mark.parametrize("runtime", ["1.23.2", "1.24.1", "1.29.0", "1.33.0"])
 def test_requirement_check_rejects_runtime_outside_tested_range(monkeypatch: pytest.MonkeyPatch, runtime: str) -> None:
     monkeypatch.setattr(compat, "check_compatibility", lambda: (True, "ok"))
 

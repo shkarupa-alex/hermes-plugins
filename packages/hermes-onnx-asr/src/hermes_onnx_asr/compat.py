@@ -10,7 +10,7 @@ MIN_HERMES = Version("0.18.2")
 MIN_ONNX_ASR = Version("0.12.0")
 MAX_ONNX_ASR = Version("0.13")
 MIN_ONNXRUNTIME = Version("1.30.0")
-MAX_ONNXRUNTIME = Version("1.31")
+MAX_ONNXRUNTIME = Version("1.33")
 
 
 EXPECTED_TRANSCRIBE_SHAPE = (

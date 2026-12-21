@@ -6,7 +6,7 @@
 транскрипционный pipeline Hermes.
 
 Пакет допускает Python `>=3.11`, включая Python 3.14. Проверенный runtime:
-`onnx-asr 0.12.x` и `onnxruntime 1.30.x`, CPU на Linux x86-64/ARM64,
+`onnx-asr 0.12.x` и `onnxruntime 1.30–1.32`, CPU на Linux x86-64/ARM64,
 Windows x86-64/ARM64 и macOS Apple Silicon (macOS 14+). ONNX Runtime 1.30
 не публикует колёса для macOS Intel; эта платформа больше не входит в
 поддержку ASR. Плагин VK продолжает проверяться на macOS Intel.

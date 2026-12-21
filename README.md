@@ -78,6 +78,6 @@ uv build --all-packages
 Для обновления зависимостей используйте `uv lock --upgrade`, затем снова
 запустите скрипт. Рабочая пользовательская установка Hermes не затрагивается.
 
-ONNX Runtime обновлён до `1.30.x`: ASR проверяется на Linux, Windows и macOS
+ONNX Runtime обновлён до `1.32.x` (поддерживаются версии `1.30–1.32`): ASR проверяется на Linux, Windows и macOS
 Apple Silicon. У этого runtime нет колёс macOS Intel; VK на Intel проверяется
 отдельно. Настройка cron-отчётов: [VK Community](packages/hermes-vk-community/README.md#отчёты-cron-в-vk).
